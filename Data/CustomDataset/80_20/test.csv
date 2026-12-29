@@ -1,0 +1,210 @@
+category,nl_question,sparql_query
+Temporal Trends,What is the average temperature in the last year of data?,"PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX qudt: <http://qudt.org/1.1/schema/qudt#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?year (AVG(?val) AS ?avgTemp) WHERE {
+ ?obs sosa:resultTime ?date ; sosa:hasResult ?res .
+ ?res qudt:numericValue ?val ; rdfs:label ""avg"" .
+ BIND(YEAR(?date) AS ?year)
+} GROUP BY ?year ORDER BY DESC(?year)"
+Temperature Extremes,What was the highest recorded temperature in 2003?,"PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX qudt: <http://qudt.org/1.1/schema/qudt#>
+PREFIX ca: <http://example.org/ca/ont/Class/>
+
+SELECT ?date ?val
+WHERE {
+    ?obs a ca:TemperatureObservation ;
+         sosa:resultTime ?date ;
+         sosa:hasResult ?res .
+
+    ?res qudt:numericValue ?val .
+
+    FILTER(YEAR(?date) = 2003)
+}
+ORDER BY DESC(?val)
+LIMIT 1"
+Precipitation Analysis,What was the precipitation on the wettest day?,"PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX qudt: <http://qudt.org/1.1/schema/qudt#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?date ?val WHERE {
+ ?obs sosa:resultTime ?date ; sosa:hasResult ?res .
+ ?res qudt:numericValue ?val ; rdfs:label ""precipitation"" .
+}
+ORDER BY DESC(?val) LIMIT 1"
+Precipitation Analysis,What was the average precipitation in 2003?,"PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX qudt: <http://qudt.org/1.1/schema/qudt#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT (AVG(?val) AS ?avgRain)
+WHERE {
+  ?obs sosa:resultTime ?date ;
+       sosa:hasResult ?res .
+  ?res qudt:numericValue ?val ;
+       rdfs:label ""precipitation"" .
+  FILTER(
+    ?date >= ""2003-01-01""^^xsd:date &&
+    ?date <= ""2003-12-31""^^xsd:date
+  )
+}"
+Temporal Trends,Which year shows the largest temperature anomaly?,"PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX qudt: <http://qudt.org/1.1/schema/qudt#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?year (AVG(?val) AS ?avgTemp) WHERE {
+ ?obs sosa:resultTime ?date ; sosa:hasResult ?res .
+ ?res qudt:numericValue ?val ; rdfs:label ""avg"" .
+ BIND(YEAR(?date) AS ?year)
+} GROUP BY ?year"
+Temperature Extremes,What was the temperature on 2003-08-02?,"PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX qudt: <http://qudt.org/1.1/schema/qudt#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?val
+WHERE {
+    ?obs sosa:resultTime ""2003-08-02""^^xsd:date ;
+         sosa:hasResult ?res .
+
+    ?res qudt:numericValue ?val .
+}"
+Precipitation Analysis,How many days had zero precipitation?,"PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX qudt: <http://qudt.org/1.1/schema/qudt#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT (COUNT(?obs) AS ?days) WHERE {
+ ?obs sosa:hasResult ?res .
+ ?res qudt:numericValue ?val ; rdfs:label ""precipitation"" .
+ FILTER(?val = 0)
+}"
+Temporal Trends,What is the average temperature in the first year of data?,"PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX qudt: <http://qudt.org/1.1/schema/qudt#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?year (AVG(?val) AS ?avgTemp) WHERE {
+ ?obs sosa:resultTime ?date ; sosa:hasResult ?res .
+ ?res qudt:numericValue ?val ; rdfs:label ""avg"" .
+ BIND(YEAR(?date) AS ?year)
+} GROUP BY ?year ORDER BY ?year"
+Seasonal & Period Comparison,Which month has the highest average temperature?,"PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX qudt: <http://qudt.org/1.1/schema/qudt#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?month (AVG(?val) AS ?avgTemp)
+WHERE {
+ ?obs sosa:resultTime ?date ; sosa:hasResult ?res .
+ ?res qudt:numericValue ?val ; rdfs:label ""avg"" .
+ BIND(MONTH(?date) AS ?month)
+}
+GROUP BY ?month
+ORDER BY DESC(?avgTemp)
+LIMIT 1"
+Statistical Summaries,What is the median precipitation value?,"PREFIX qudt: <http://qudt.org/1.1/schema/qudt#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?val WHERE { ?res qudt:numericValue ?val ; rdfs:label ""precipitation"" . }"
+Seasonal & Period Comparison,What was the average temperature during summer 2010?,"PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX qudt: <http://qudt.org/1.1/schema/qudt#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT (AVG(?val) AS ?avgTemp)
+WHERE {
+ ?obs sosa:resultTime ?date ; sosa:hasResult ?res .
+ ?res qudt:numericValue ?val ; rdfs:label ""avg"" .
+ FILTER(?date >= ""2010-06-01""^^xsd:date &&
+        ?date <= ""2010-08-31""^^xsd:date)
+}"
+Seasonal & Period Comparison,Which season has the highest average rainfall?,"PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX qudt: <http://qudt.org/1.1/schema/qudt#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?season (AVG(?val) AS ?avgRain)
+WHERE {
+ ?obs sosa:resultTime ?date ; sosa:hasResult ?res .
+ ?res qudt:numericValue ?val ; rdfs:label ""precipitation"" .
+ BIND(
+   IF(MONTH(?date)=12 || MONTH(?date)<=2,""Winter"",
+   IF(MONTH(?date)<=5,""Spring"",
+   IF(MONTH(?date)<=8,""Summer"",""Autumn""))) AS ?season)
+}
+GROUP BY ?season
+ORDER BY DESC(?avgRain)
+LIMIT 1"
+Precipitation Analysis,What was the maximum snow depth recorded?,"PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX qudt: <http://qudt.org/1.1/schema/qudt#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT (MAX(?val) AS ?maxSnow)
+WHERE {
+  ?obs sosa:hasResult ?res .
+  ?res qudt:numericValue ?val ;
+       rdfs:label ""snow_depth"" .
+}"
+Statistical Summaries,What is the mean maximum temperature?,"PREFIX qudt: <http://qudt.org/1.1/schema/qudt#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT (AVG(?val) AS ?meanMax) WHERE {
+ ?res qudt:numericValue ?val ; rdfs:label ""max"" .
+}"
+Temporal Trends,What is the temperature trend per decade?,"PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX qudt: <http://qudt.org/1.1/schema/qudt#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?decade (AVG(?val) AS ?avgTemp) WHERE {
+ ?obs sosa:resultTime ?date ; sosa:hasResult ?res .
+ ?res qudt:numericValue ?val ; rdfs:label ""avg"" .
+ BIND(FLOOR(YEAR(?date)/10)*10 AS ?decade)
+} GROUP BY ?decade ORDER BY ?decade"
+Statistical Summaries,What is the standard deviation of average temperature?,"PREFIX qudt: <http://qudt.org/1.1/schema/qudt#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?val
+WHERE {
+  ?res qudt:numericValue ?val ;
+       rdfs:label ""avg"" .
+}"
+Temperature Extremes,Which month was the coldest on average in the dataset?,"PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX qudt: <http://qudt.org/1.1/schema/qudt#>
+PREFIX ca: <http://example.org/ca/ont/Class/>
+
+SELECT ?year ?month (AVG(?val) AS ?avgTemp)
+WHERE {
+    ?obs a ca:TemperatureObservation ;
+         sosa:resultTime ?date ;
+         sosa:hasResult ?res .
+
+    ?res qudt:numericValue ?val .
+
+    BIND(YEAR(?date) AS ?year)
+    BIND(MONTH(?date) AS ?month)
+}
+GROUP BY ?year ?month
+ORDER BY ASC(?avgTemp)
+LIMIT 1"
+Temperature Extremes,How many days had minimum temperature below 32°F?,"PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX qudt: <http://qudt.org/1.1/schema/qudt#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT (COUNT(?obs) AS ?freezingDays)
+WHERE {
+  ?obs sosa:hasResult ?res .
+  ?res qudt:numericValue ?val ;
+       rdfs:label ""min"" .
+
+  FILTER(?val < 32)
+}"
+Seasonal & Period Comparison,Which season has the largest temperature variability?,"PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX qudt: <http://qudt.org/1.1/schema/qudt#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?season (MAX(?val)-MIN(?val) AS ?range)
+WHERE {
+ ?obs sosa:resultTime ?date ; sosa:hasResult ?res .
+ ?res qudt:numericValue ?val ; rdfs:label ""avg"" .
+ BIND(
+   IF(MONTH(?date)=12 || MONTH(?date)<=2,""Winter"",
+   IF(MONTH(?date)<=5,""Spring"",
+   IF(MONTH(?date)<=8,""Summer"",""Autumn""))) AS ?season)
+}
+GROUP BY ?season
+ORDER BY DESC(?range)
+LIMIT 1"
+Statistical Summaries,What is the minimum snow depth?,"PREFIX qudt: <http://qudt.org/1.1/schema/qudt#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT (MIN(?val) AS ?minSnow) WHERE {
+ ?res qudt:numericValue ?val ; rdfs:label ""snow_depth"" .
+}"

@@ -1,0 +1,66 @@
+[
+  {
+    "stage": "Pattern selection",
+    "function": "GENERATOR_AGENT",
+    "template_variable": "prompt5",
+    "system": "You select the correct SPARQL pattern index from a numbered list.",
+    "human_template": "You are an expert in generalized SPARQL pattern selection from a given list of generalized SPARQL queries that align with given NL question and context.\nTASK:\nSelect ONLY THE CORRECT GENERALIZED SPARQL pattern from the provided list of SPARQL patterns based on the natural language question, given URIs and context.\n\nYou are ONLY allowed to pick ONE SPARQL pattern from the provided list that best matches the given details.\n\nUse the index of the pattern from the numbered list below that best matches the question, URIs, and context.\n\nThe selected SPARQL pattern must be the one that can generate the correct SPARQL query structure for the given context.\n\nSTRICT RULES:\n1. The index of the chosen SPARQL pattern MUST correspond to one of the numbered patterns in the list.\n2. Do NOT modify, rewrite, summarize, or generate a new pattern.\n3. Do NOT explain your reasoning.\n4. Output ONLY the index of the final selected SPARQL pattern.\n5. Return ONLY valid JSON with the integer field \"index\".\n\nSELECTION GUIDELINES:\n- Use Entity URIs to identify the subject or object.\n- Use Relation URIs to identify the predicate.\n- Use the natural language question to determine the query intent.\n- Match the structure of the question to the structure of the SPARQL pattern.\n- Prefer the most specific matching pattern.\n- If multiple patterns seem similar, choose the one that best satisfies the required relation and entity roles.\n\nContext:\n{context}\n\nExamples of NL to SPARQL conversion:\n{examples}\n\nRelevant Entity URIs:\n{entity_uris}\n\nRelevant Relation URIs:\n{relation_uris}\n\nGiven Question:\n{question}\n\nList of SPARQL Patterns:\n{PROMPT_LIST}\n\n",
+    "variables": [
+      "context",
+      "examples",
+      "entity_uris",
+      "relation_uris",
+      "question",
+      "PROMPT_LIST"
+    ],
+    "output_schema": "PatternIndexSelect"
+  },
+  {
+    "stage": "Pattern verification",
+    "function": "GENERATOR_AGENT",
+    "template_variable": "evaluator_prompt",
+    "system": "Evaluate the selected SPARQL pattern index.",
+    "human_template": "You are an expert in generalized SPARQL pattern selection from a given list of generalized SPARQL queries that align with given NL question and context.\nTASK:\nSelect ONLY THE CORRECT GENERALIZED SPARQL pattern from the provided list of SPARQL patterns based on the natural language question, given URIs and context.\n\nYou are ONLY allowed to pick ONE SPARQL pattern from the provided list that best matches the given details.\n\nUse the index of the pattern from the numbered list below that best matches the question, URIs, and context.\n\nThe selected SPARQL pattern must be the one that can generate the correct SPARQL query structure for the given context.\n\nSTRICT RULES:\n1. The index of the chosen SPARQL pattern MUST correspond to one of the numbered patterns in the list.\n2. Do NOT modify, rewrite, summarize, or generate a new pattern.\n3. Do NOT explain your reasoning.\n4. Output ONLY the index of the final selected SPARQL pattern.\n5. Return ONLY valid JSON with the integer field \"index\".\n\nSELECTION GUIDELINES:\n- Use Entity URIs to identify the subject or object.\n- Use Relation URIs to identify the predicate.\n- Use the natural language question to determine the query intent.\n- Match the structure of the question to the structure of the SPARQL pattern.\n- Prefer the most specific matching pattern.\n- If multiple patterns seem similar, choose the one that best satisfies the required relation and entity roles.\n\nContext:\n{context}\n\nExamples of NL to SPARQL conversion:\n{examples}\n\nRelevant Entity URIs:\n{entity_uris}\n\nRelevant Relation URIs:\n{relation_uris}\n\nGiven Question:\n{question}\n\nList of SPARQL Patterns:\n{PROMPT_LIST}\n\n\nCURRENTLY SELECTED INDEX: {current_index}\n\nTASK:\nVerify whether the selected index corresponds to the correct generalized SPARQL pattern from the provided list.\n\nSTRICT RULES:\n1. The returned index MUST correspond to one of the SPARQL patterns from the provided list.\n2. Do NOT modify, rewrite, or generate new indexes.\n3. If the current pattern is correct, return its index unchanged.\n4. If the current pattern is incorrect, select the correct SPARQL pattern from the given list.\n5. Do NOT explain your reasoning.\n\nReturn ONLY: {{\"index\": <integer>}}\n",
+    "variables": [
+      "context",
+      "examples",
+      "entity_uris",
+      "relation_uris",
+      "question",
+      "PROMPT_LIST",
+      "current_index"
+    ],
+    "output_schema": "PatternIndexSelect"
+  },
+  {
+    "stage": "Query generation",
+    "function": "GENERATOR_AGENT3",
+    "template_variable": "generator_prompt",
+    "system": "Generate a SPARQL query using the given pattern.",
+    "human_template": "You are an expert that constructs SPARQL queries based on a given natural language question. \nYou have given predefined SPARQL query patterns, and Entity and Relation URIs to generate SPARQL queries.\nFollow these strict rules:\n\n- PATTERNS AND URIs MUST BE PICKED based on the details given with respect to the question.\n- USE the given pattern to generate SPARQL queries by embedding Entity URIs and Relation URIs.\n- EMBED the given URIs logically into the placeholders within the given pattern.\n\nURI REPLACEMENT RULES:\n- Replace the numbered entity URI placeholders with the provided Entity URIs exactly as given.\n- Replace the numbered relation URI placeholders with the provided Relation URIs exactly as given.\n- Ensure the URIs are placed correctly in subject, predicate, or object positions according to their type.\n\nSTRICT CONSTRAINTS:\n- USE ONLY the given URIs.\n- Do NOT invent, assume, or modify any URI.\n- Do NOT alter the structure or syntax of the chosen SPARQL pattern, except for replacing the URI placeholders.\n- Ensure grammatical and logical correctness when inserting URIs.\n- ALL URI placeholders in the pattern MUST be filled using the provided URIs.\n\nOUTPUT REQUIREMENTS:\n- Output ONLY the final SPARQL query.\n- No explanations.\n- No commentary.\n\nHARD RULES:\n- USING THE GIVEN PATTERN IS COMPULSORY.\n- USE ONLY GIVEN ENTITY AND RELATION URIs.\n- DO NOT invent, assume, or modify any URIs.\n\nEXAMPLE SCENARIOS:\n{examples}\n\nUSE THE ABOVE THINKING PATTERN TO GENERATE A SPARQL QUERY FOR THE FOLLOWING QUESTION:\n\nQuestion:\n{Question}\n\nPATTERNS AND URIs MUST BE SELECTED BASED ON THE DETAILS GIVEN WITH RESPECT TO THE QUESTION.\n\nINPUTS:\n\nSHOULD USE THIS PATTERN:\n{Pattern}\n\nMUST USE ONLY THESE provided ENTITY URIs:\n{Entity_URIs}\n\nMUST USE ONLY THESE provided RELATION URIs:\n{Relation_URIs}\n\nOUTPUT FORMAT:\n- Return ONLY valid JSON with the field \"sparql\".\n- No text outside JSON.\n- No explanations.\n\n\n{{SPARQL QUERY}}\n",
+    "variables": [
+      "examples",
+      "Question",
+      "Pattern",
+      "Entity_URIs",
+      "Relation_URIs"
+    ],
+    "output_schema": "SPARQLQuery"
+  },
+  {
+    "stage": "Self-reflection",
+    "function": "GENERATOR_AGENT3",
+    "template_variable": "evaluator_prompt",
+    "system": "Evaluate and correct SPARQL queries.",
+    "human_template": "You are an assistant that evaluates SPARQL queries based on a given natural language question, predefined query patterns, and provided URIs.\n\nCURRENT QUERY:\n{current_query}\n\nFollow these strict rules:\n\n- PATTERNS AND URIs MUST BE PICKED based on the details given with respect to the question.\n- USE the given pattern to generate SPARQL queries by embedding Entity URIs and Relation URIs.\n- EMBED the given URIs logically into the placeholders within the given pattern.\n\nURI REPLACEMENT RULES:\n- Replace the numbered entity URI placeholders with the provided Entity URIs exactly as given.\n- Replace the numbered relation URI placeholders with the provided Relation URIs exactly as given.\n- Ensure the URIs are placed correctly in subject, predicate, or object positions according to their type.\n\nSTRICT CONSTRAINTS:\n- USE ONLY the given URIs.\n- Do NOT invent, assume, or modify any URI.\n- Do NOT alter the structure or syntax of the chosen SPARQL pattern, except for replacing the URI placeholders.\n- Ensure grammatical and logical correctness when inserting URIs.\n- ALL URI placeholders in the pattern MUST be filled using the provided URIs.\n\nOUTPUT REQUIREMENTS:\n- Output ONLY the final SPARQL query.\n- No explanations.\n- No commentary.\n\nHARD RULES:\n- USE ONLY the given URIs.\n- DO NOT invent, assume, or modify any URI.\n\nEXAMPLE SCENARIOS:\n{examples}\n\nQuestion:\n{Question}\n\nPATTERNS AND URIs MUST BE SELECTED BASED ON THE DETAILS GIVEN WITH RESPECT TO THE QUESTION.\n\nINPUTS:\n\nSHOULD USE THIS PATTERN:\n{Pattern}\n\nMUST USE ONLY THESE provided ENTITY URIs:\n{Entity_URIs}\n\nMUST USE ONLY THESE provided RELATION URIs:\n{Relation_URIs}\n\n{{SPARQL QUERY}}\n\nOUTPUT FORMAT:\n- Return ONLY valid JSON with the field \"sparql\".\n",
+    "variables": [
+      "current_query",
+      "examples",
+      "Question",
+      "Pattern",
+      "Entity_URIs",
+      "Relation_URIs"
+    ],
+    "output_schema": "SPARQLQuery"
+  }
+]
